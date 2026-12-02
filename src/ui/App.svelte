@@ -70,6 +70,7 @@
   import InfoSheet from './InfoSheet.svelte';
   import SetupSheet from './SetupSheet.svelte';
   import CollectionVoice from './CollectionVoice.svelte';
+  import FolderNotice from './FolderNotice.svelte';
 
   /* The standing backup, made in main.ts because a unit test reads that file to
      check what it is handed, and passed through to the one panel that draws
@@ -250,6 +251,12 @@
 </Sidebar>
 
 <main>
+  <!-- Above everything in the work column, and nothing at all while the data
+       folder works. When the browser has withdrawn its permission, what is on
+       screen is the browser's copy, and the composer below would write into a
+       copy the folder never sees: that is said first, with the one button that
+       fixes it. See FolderNotice.svelte. -->
+  <FolderNotice />
   <Compose />
   <!-- role="status" is aria-live="polite", and the element is never hidden and
        never removed: a live region has to be in the accessibility tree already

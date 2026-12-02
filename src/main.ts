@@ -20,7 +20,7 @@ import { ensureCollection } from './db/repo.ts';
 import { exportEverything } from './db/backup.ts';
 import { discardEverything, isRefusal, onChanged } from './db/db.ts';
 import { pullFromFolder } from './db/mirror.ts';
-import { ablage, adopted, watchFolder } from './db/folder.ts';
+import { ablage } from './db/folder.ts';
 import { confirmDialog } from './ui/dialog.ts';
 import { lang, setLang, t } from './ui/words.svelte.ts';
 import { initTheme } from '@lautstark/design/theme';
@@ -28,6 +28,7 @@ import { rekeyIfNeeded } from './db/rekey.ts';
 import { openNamed } from './ui/shelf.ts';
 import { loadVoices } from './ui/voices.svelte.ts';
 import { load, restoreOpen } from './ui/store.svelte.ts';
+import { followFolder } from './ui/following.ts';
 import App from './ui/App.svelte';
 
 /*
@@ -118,8 +119,9 @@ export async function start(): Promise<void> {
   await restoreOpen();
   await load();
   // Never prompts — there is no gesture here. A folder needing its permission
-  // re-confirmed lands in needs-permission and says so in Einstellungen → Wo
-  // alles liegt, which is where the click can happen.
+  // re-confirmed lands in needs-permission, and ui/FolderNotice.svelte says so
+  // at the top of the page with the button that asks; „Deine Daten" in
+  // Einstellungen says it too. The press reads the folder and arms the watch.
   /* Where the work already lives in a folder, the dated copies go beside it: the
      store fills `<folder>/mitreden/` and these are flat files above it, so nobody
      is asked to pick a second folder that reads like the first. */
@@ -127,9 +129,9 @@ export async function start(): Promise<void> {
   if (held) await backup.useFolder(held).catch(() => undefined);
   else await backup.restore().catch(() => undefined);
 
-  if (await adopted()) {
-    watchFolder(() => void pullFromFolder().then(() => void load()));
-  }
+  /* Only a folder that answered: one waiting for its permission cannot show
+     its mark. FolderNotice.svelte arms it once the press gets that back. */
+  await followFolder();
   /* Last, and after load(): this may add a Sammlung and needs the list it lands
      in to be drawn. It never rejects — see ui/shelf.ts — so start()'s own catch
      goes on meaning „the page failed to open". */
