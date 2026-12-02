@@ -38,8 +38,9 @@ async function chooseDataFolder(page: Page): Promise<void> {
   await expect(page.locator('#wherebox .where')).toContainText('Lautstark');
   await page.keyboard.press('Escape');
   await expect(page.locator('#setup')).not.toBeVisible();
-  // The Sammlung is in the folder now.
-  expect(Object.keys((await readFolders(page)).files)
+  // The Sammlung is in the folder now - once the adoption's writes have landed,
+  // which is after the panel has already named the folder.
+  await expect.poll(async () => Object.keys((await readFolders(page)).files)
     .some((path) => path.startsWith('Lautstark/mitreden/sammlungen/'))).toBe(true);
 }
 
